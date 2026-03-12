@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
@@ -7,33 +6,24 @@ public class PlayerController : MonoBehaviour
     public float jumpForce = 5f;
     private Rigidbody rb;
 
-    private Vector2 moveInput = Vector2.zero; // для хранения ввода между Update и FixedUpdate
+    private Vector2 moveInput = Vector2.zero; // хранение ввода между Update и FixedUpdate
     private bool jumpRequested = false;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        // Включаем интерполяцию для плавного движения
         rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     void Update()
     {
-        // Чтение ввода (происходит каждый кадр)
-        var keyboard = Keyboard.current;
-        if (keyboard == null) return;
-
-        // Движение
-        float moveX = 0f;
-        float moveZ = 0f;
-        if (keyboard.aKey.isPressed) moveX = -1f;
-        if (keyboard.dKey.isPressed) moveX = 1f;
-        if (keyboard.wKey.isPressed) moveZ = 1f;
-        if (keyboard.sKey.isPressed) moveZ = -1f;
-        moveInput = new Vector2(moveX, moveZ).normalized; // нормализуем, чтобы диагональ не была быстрее
+        // Чтение ввода через старую систему
+        float moveX = Input.GetAxisRaw("Horizontal");
+        float moveZ = Input.GetAxisRaw("Vertical");
+        moveInput = new Vector2(moveX, moveZ).normalized;
 
         // Прыжок (запоминаем запрос)
-        if (keyboard.spaceKey.wasPressedThisFrame)
+        if (Input.GetKeyDown(KeyCode.Space))
         {
             jumpRequested = true;
         }
@@ -41,7 +31,7 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        // --- Движение (физика) ---
+        // Физика двжиения
         if (moveInput != Vector2.zero)
         {
             Transform cameraTransform = Camera.main.transform;
@@ -62,20 +52,20 @@ public class PlayerController : MonoBehaviour
             rb.MovePosition(rb.position + move);
         }
 
-        // --- Прыжок (физика) ---
+        // Физика прыжка
         if (jumpRequested)
         {
             if (IsGrounded())
             {
                 rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
             }
-            jumpRequested = false; // сбрасываем запрос в любом случае
+            jumpRequested = false; 
         }
     }
 
     private bool IsGrounded()
     {
-        float distance = 1.1f; // чуть больше половины высоты капсулы
+        float distance = 1.1f;
         return Physics.Raycast(transform.position, Vector3.down, distance);
     }
 }

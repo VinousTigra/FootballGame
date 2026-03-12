@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class GoalController : MonoBehaviour
 {
-    private bool goalScored = false; // флаг: был ли уже гол дл€ текущего м€ча
+    private bool goalScored = false; 
 
     private void OnTriggerEnter(Collider other)
     {
